@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "ed-triage-text-fusion: code and results for adding the typed chief complaint to vital signs at emergency triage"
+version: "4.10"
+authors:
+  - family-names: Ranjan
+    given-names: Anurag
+  - family-names: R.
+    given-names: Sivakumar
+  - family-names: Ko
+    given-names: Seokbum
+license: MIT

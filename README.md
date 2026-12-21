@@ -1,8 +1,22 @@
- # ed-triage-text-fusion
+# ed-triage-text-fusion
 
 Code and per-visit results for: A. Ranjan, Sivakumar R., S. Ko, "Adding the Typed Chief
 Complaint to Vital Signs at Emergency Triage: An Exploratory, Patient-Separated Evaluation
 of Fixed and Confidence-Weighted Fusion", IEEE Access (under review), release v4.10.
+
+## Question and answer
+
+Does adding the typed chief complaint to vital signs help to predict critical outcomes at triage? In this small exploratory study, perhaps slightly.
+
+| Model | AUROC (95% interval) | Average precision (95% interval) |
+|---|---|---|
+| Vital signs only (ensemble) | 0.702 (0.622–0.770) | 0.533 (0.426–0.683) |
+| Text only | 0.646 (0.571–0.720) | 0.494 (0.386–0.647) |
+| Fixed 70/30 fusion | 0.721 (0.647–0.783) | 0.577 (0.468–0.710) |
+
+Compared with vital signs alone, fixed fusion changed AUROC by +0.020 (95% interval -0.003 to +0.045) and average precision by +0.045 (95% interval +0.016 to +0.063). The cohort has 222 visits from 64 patients, with 72 critical outcomes. All values come from `all_numbers.json`.
+
+**Limits:** one small public demo dataset, no external validation. Not for clinical use.
 
 ## Data (not included)
 Download, free and without credentialing, from PhysioNet and unzip next to the code:
@@ -11,7 +25,7 @@ Download, free and without credentialing, from PhysioNet and unzip next to the c
   (only hosp/admissions, hosp/patients and icu/icustays are used)
 
 ## Reproduce every table and figure
-    pip install numpy pandas scipy scikit-learn==1.9.1 shap==0.54.1 matplotlib
+    pip install -r requirements.txt
     python triage_pipeline_v410.py --ed mimic-iv-ed-demo-2.2 --hosp mimic-iv-clinical-database-demo-2.2 --out .   # ~11 min
     python evaluate_v410.py . 2000 10000          # ~3 min, writes all_numbers.json
     python make_figures_v410.py . figures

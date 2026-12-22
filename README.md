@@ -1,46 +1,84 @@
-# ed-triage-text-fusion
+# ed-triage-text-fusion (release v4.11)
 
-Code and per-visit results for: A. Ranjan, Sivakumar R., S. Ko, "Adding the Typed Chief
-Complaint to Vital Signs at Emergency Triage: An Exploratory, Patient-Separated Evaluation
-of Fixed and Confidence-Weighted Fusion", IEEE Access (under review), release v4.10.
+Code and results for the paper
+**"Evaluating the Incremental Predictive Value of Triage Chief-Complaint Text Beyond Vital Signs
+for Critical Outcomes in the Emergency Department"**
+(A. Ranjan, Sivakumar R., S. Ko), under review.
 
-## Question and answer
+Every number, table and figure in the paper is produced by the code in `code/`, run on the
+open PhysioNet demonstration files:
 
-Does adding the typed chief complaint to vital signs help to predict critical outcomes at triage? In this small exploratory study, perhaps slightly.
+- MIMIC-IV-ED Demo v2.2 (doi:10.13026/jzz5-vs76)
+- MIMIC-IV Clinical Database Demo v2.2 (doi:10.13026/dp1f-ex47)
 
-| Model | AUROC (95% interval) | Average precision (95% interval) |
-|---|---|---|
-| Vital signs only (ensemble) | 0.702 (0.622–0.770) | 0.533 (0.426–0.683) |
-| Text only | 0.646 (0.571–0.720) | 0.494 (0.386–0.647) |
-| Fixed 70/30 fusion | 0.721 (0.647–0.783) | 0.577 (0.468–0.710) |
+Both are open under the ODbL v1.0 licence; download them from PhysioNet (no credentialing needed).
 
-Compared with vital signs alone, fixed fusion changed AUROC by +0.020 (95% interval -0.003 to +0.045) and average precision by +0.045 (95% interval +0.016 to +0.063). The cohort has 222 visits from 64 patients, with 72 critical outcomes. All values come from `all_numbers.json`.
+## What is new in v4.11 (compared with v4.10)
 
-**Limits:** one small public demo dataset, no external validation. Not for clinical use.
+- Whole-pipeline (refit) bootstrap increased from 150 to 1,000 patient-level resamples
+- Feature-group ablation: clinical vs workflow information (`ablation_v411.py`, `eval_ablation_v411.py`)
+- Clinical language-model text branch with frozen Bio_ClinicalBERT embeddings
+  (`clinical_lm_v411.py`, `eval_clm_v411.py`)
+- Referral-free (no "transfer") text analyses and permuted-label controls
+- `fill_v411.py` writes every number into the manuscript templates and stops if a sentence's
+  wording no longer matches its numbers
 
-## Data (not included)
-Download, free and without credentialing, from PhysioNet and unzip next to the code:
-- MIMIC-IV-ED Demo v2.2, doi:10.13026/jzz5-vs76
-- MIMIC-IV Clinical Database Demo v2.2, doi:10.13026/dp1f-ex47
-  (only hosp/admissions, hosp/patients and icu/icustays are used)
+## Requirements
 
-## Reproduce every table and figure
-    pip install -r requirements.txt
-    python triage_pipeline_v410.py --ed mimic-iv-ed-demo-2.2 --hosp mimic-iv-clinical-database-demo-2.2 --out .   # ~11 min
-    python evaluate_v410.py . 2000 10000          # ~3 min, writes all_numbers.json
-    python make_figures_v410.py . figures
-    python fill_tables_v410.py . <manuscript.tex> <supplementary.tex>
+Python 3.13, numpy 2.5, pandas 3.0, scipy 1.18, scikit-learn 1.9.1, shap 0.54.1, matplotlib 3.11.
+For the language-model branch only: torch 2.16 and transformers 5.27
+(model `emilyalsentzer/Bio_ClinicalBERT`, safetensors revision `refs/pr/16`).
 
-## Files
-- triage_pipeline_v410.py: cohort, models, nested cross-validation, SHAP
-- evaluate_v410.py: every table and in-text number (bootstrap, shuffle control)
-- make_figures_v410.py, fill_tables_v410.py: figures and LaTeX tables
-- oof_predictions.csv: per visit x repeat, every model's score and cut-off
-- shap_tab.csv, shap_words.csv, fold_tables.json, cohort.json, cohort_visits.csv
-- all_numbers.json: every number reported in the paper
+## Rerun everything (v4.11, scripts in `code/`)
 
-## Licences
-Code: MIT (LICENSE). The CSV and JSON results files are derived from the MIMIC-IV-ED Demo
-and MIMIC-IV Clinical Database Demo, which are available under the Open Data Commons
-Open Database License v1.0 (https://opendatacommons.org/licenses/odbl/1-0/); these derived
-files are shared under the same licence.
+    ED=<path to mimic-iv-ed-demo-2.2>; HOSP=<path to mimic-iv-clinical-database-demo-2.2>
+
+    python code/triage_pipeline_v411.py --ed $ED --hosp $HOSP --out results411     # nested CV, 10 x 5 folds
+    python code/evaluate_v411.py results411 2000 10000                            # all_numbers.json, SHAP
+
+    # whole-pipeline bootstrap, 1,000 resamples in three batches (run in parallel; ~25-55 s per resample per core)
+    python code/refit_bootstrap_v411.py $ED $HOSP rb_a.csv 0 150
+    python code/refit_bootstrap_v411.py $ED $HOSP rb_b.csv 150 425
+    python code/refit_bootstrap_v411.py $ED $HOSP rb_c.csv 575 425
+
+    python code/permutation_refit_v411.py $ED $HOSP results411 200                # permuted-label control
+    python code/permutation_refit_v411.py $ED $HOSP results411 200 noref          # same, referral-free text
+    python code/evaluate_r5_v411.py results411 rb_a.csv,rb_b.csv,rb_c.csv figures # r5_numbers.json, Figs. 5-6
+    python code/make_figures_v411.py results411 figures                           # Figs. 3-4
+
+    python code/ablation_v411.py $ED $HOSP results411 results411/ablation          # Table 6 (15 configurations)
+    python code/eval_ablation_v411.py results411 results411/ablation
+
+    python code/clinical_lm_v411.py $ED $HOSP results411 results411/clinical_lm   # Table 7
+    python code/eval_clm_v411.py results411/clinical_lm results411
+
+## Contents of results411/
+
+- `oof_predictions.csv`: per-visit out-of-fold predictions of every model and CV repeat
+- `all_numbers.json`, `r5_numbers.json`, `ablation_numbers.json`, `clm_numbers.json`: all reported statistics
+- `refit_bootstrap/`: the 1,000 whole-pipeline resamples
+  (rb_part1-4: seeds 0-149; rb_part5: 150-574; rb_part6: 575-999)
+- `ablation/`: per-visit predictions of the 15 ablation models
+- `clinical_lm/`: per-visit predictions of the Bio_ClinicalBERT branch
+- `permutation_refit*.json/csv`, `shap_*.csv`, `fold_tables.json`, `cohort*.json/csv`
+
+## Full credentialed MIMIC-IV-ED
+
+The same scripts accept the full MIMIC-IV-ED and MIMIC-IV directories. Under the PhysioNet
+credentialed data use agreement, run them only on your own computer, do not send the data to
+online services, and do not publish row-level outputs from the full data.
+
+## Archive
+
+GitHub: https://github.com/anuragranjan31072004/ed-triage-text-fusion
+Zenodo: v4.10 doi:10.5281/zenodo.25204794; v4.11 is a new version of the same Zenodo record.
+
+## Previous release (v4.10)
+
+The v4.10 scripts and results are kept at the top level of this repository
+(`triage_pipeline_v410.py`, `evaluate_v410.py`, `make_figures_v410.py`, `fill_tables_v410.py`,
+`oof_predictions.csv`, `all_numbers.json` and others) and in the v4.10 Zenodo record.
+The v4.11 pipeline reproduces the v4.10 out-of-fold predictions unchanged.
+
+**Limits:** one small public demo dataset (222 visits, 64 patients, 72 critical), single centre,
+no external validation; all analyses are exploratory. Not for clinical use.

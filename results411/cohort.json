@@ -1,0 +1,23 @@
+{
+ "visits": 222,
+ "patients": 64,
+ "critical": 72,
+ "icu_only": 64,
+ "icu_and_death": 8,
+ "no_hadm": 50,
+ "esi_recorded": 207,
+ "male_patients": 32,
+ "mean_age": 63.1,
+ "sd_age": 14.8,
+ "icu_median_hours": 5.1,
+ "icu_within_24h": 59,
+ "missing": {
+  "temperature": 26,
+  "heartrate": 24,
+  "resprate": 23,
+  "o2sat": 24,
+  "sbp": 23,
+  "dbp": 24,
+  "pain": 40
+ }
+}

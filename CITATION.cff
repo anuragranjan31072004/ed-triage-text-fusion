@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite it as below."
-title: "ed-triage-text-fusion: code and results for adding the typed chief complaint to vital signs at emergency triage"
-version: "4.10"
+title: "ed-triage-text-fusion: code and results for evaluating the incremental predictive value of triage chief-complaint text beyond vital signs"
+version: "4.11"
 authors:
   - family-names: Ranjan
     given-names: Anurag

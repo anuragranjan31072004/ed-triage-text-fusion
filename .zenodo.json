@@ -1,11 +1,28 @@
 {
-  "title": "ed-triage-text-fusion v4.10: code and results for adding the typed chief complaint to vital signs at emergency triage",
+  "title": "ed-triage-text-fusion v4.11: code and results for evaluating the incremental predictive value of triage chief-complaint text beyond vital signs",
   "upload_type": "software",
   "creators": [
-    {"name": "Ranjan, Anurag", "affiliation": "Vellore Institute of Technology"},
-    {"name": "R., Sivakumar", "affiliation": "Vellore Institute of Technology"},
-    {"name": "Ko, Seokbum", "affiliation": "University of Saskatchewan"}
+    {
+      "name": "Ranjan, Anurag",
+      "affiliation": "Vellore Institute of Technology"
+    },
+    {
+      "name": "R., Sivakumar",
+      "affiliation": "Vellore Institute of Technology"
+    },
+    {
+      "name": "Ko, Seokbum",
+      "affiliation": "University of Saskatchewan"
+    }
   ],
   "license": "MIT",
-  "keywords": ["emergency department triage", "MIMIC-IV-ED", "multimodal fusion", "machine learning"]
+  "keywords": [
+    "emergency department triage",
+    "MIMIC-IV-ED",
+    "multimodal fusion",
+    "machine learning",
+    "feature ablation",
+    "clinical language model"
+  ],
+  "version": "4.11"
 }
